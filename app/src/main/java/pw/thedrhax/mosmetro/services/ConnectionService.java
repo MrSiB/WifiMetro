@@ -57,6 +57,7 @@ import pw.thedrhax.mosmetro.widgets.StatusWidget;
 import pw.thedrhax.util.CaptivePortalFix;
 import pw.thedrhax.util.ConnectionHistory;
 import pw.thedrhax.util.Listener;
+import pw.thedrhax.util.LogReporter;
 import pw.thedrhax.util.Logger;
 import pw.thedrhax.util.Notify;
 import pw.thedrhax.util.Randomizer;
@@ -720,6 +721,7 @@ public class ConnectionService extends Service {
                 history.add(SSID, provider.getName(), result.name(),
                         System.currentTimeMillis() - started);
                 StatusWidget.updateAll(this);
+                LogReporter.enqueue(this, SSID, provider.getName(), result.name());
             }
         } else {
             return;

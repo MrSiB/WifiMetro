@@ -18,6 +18,7 @@ import io.sentry.UserFeedback;
 import io.sentry.protocol.SentryId;
 import pw.thedrhax.mosmetro.MosMetroApp;
 import pw.thedrhax.mosmetro.R;
+import pw.thedrhax.util.LogReporter;
 import pw.thedrhax.util.ThemeUtils;
 
 public class FeedbackActivity extends AppCompatActivity {
@@ -35,6 +36,11 @@ public class FeedbackActivity extends AppCompatActivity {
     public void buttonSend(View view) {
         EditText text_message = findViewById(R.id.text_message);
         String message = text_message.getText().toString();
+
+        if (LogReporter.isEnabled()) {
+            LogReporter.enqueue(this, "manual", "FeedbackActivity",
+                    message.isEmpty() ? "MANUAL_REPORT" : message);
+        }
 
         if (!MosMetroApp.isCrashReportingAvailable()) {
             Toast.makeText(this, R.string.done, Toast.LENGTH_SHORT).show();

@@ -29,6 +29,7 @@ import io.sentry.android.core.SentryAndroid;
 import io.sentry.protocol.User;
 import pw.thedrhax.mosmetro.services.AutoConnect;
 import pw.thedrhax.mosmetro.services.BackendWorker;
+import pw.thedrhax.util.LogReporter;
 import pw.thedrhax.util.Logger;
 import pw.thedrhax.util.Notify;
 import pw.thedrhax.util.UUID;
@@ -55,6 +56,12 @@ public class MosMetroApp extends MultiDexApplication {
             Logger.configure(this);
         } catch (Throwable ex) {
             // Avoid hard crash on startup
+        }
+
+        try {
+            LogReporter.installCrashHandler(this);
+        } catch (Throwable ex) {
+            Logger.log(Logger.LEVEL.DEBUG, String.valueOf(ex));
         }
 
         try {
