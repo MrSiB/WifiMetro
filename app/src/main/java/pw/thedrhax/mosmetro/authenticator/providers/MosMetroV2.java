@@ -114,6 +114,7 @@ public class MosMetroV2 extends Provider {
 
                 Uri uri = Uri.parse(redirect);
                 String path = uri.getPath();
+                if (path == null) path = "";
 
                 if (path.startsWith("/auth")) {
                     vars.put("branch", "default");

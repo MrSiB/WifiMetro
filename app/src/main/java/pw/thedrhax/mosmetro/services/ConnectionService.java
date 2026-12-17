@@ -403,6 +403,11 @@ public class ConnectionService extends Service {
         // Android O+: startForeground MUST run quickly after startForegroundService(),
         // even if the user disabled "persistent" notification preference.
         notify.locked(true).show();
+        if (notify.isForegroundDenied()) {
+            Logger.log(this, "Foreground service denied, stopping");
+            stopSelf();
+            return START_NOT_STICKY;
+        }
 
         // Stop by intent
         if (ACTION_STOP.equals(intent.getAction()) || intent.getBooleanExtra(EXTRA_STOP, false)) {

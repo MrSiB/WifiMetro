@@ -125,9 +125,27 @@ public class WifiUtils {
         return UNKNOWN_SSID.equalsIgnoreCase(ssid) || ssid.isEmpty();
     }
 
-    // Get current IP from WifiManager
+    // Get current IP from WifiManager, falling back to LinkProperties IPv4 on Android 12+
     public int getIP() {
-        return wm.getConnectionInfo().getIpAddress();
+        int ip = wm.getConnectionInfo().getIpAddress();
+        if (ip != 0) return ip;
+
+        if (Build.VERSION.SDK_INT >= 21) {
+            LinkProperties props = getLinkProperies();
+            if (props != null) {
+                for (android.net.LinkAddress la : props.getLinkAddresses()) {
+                    InetAddress addr = la.getAddress();
+                    if (addr instanceof java.net.Inet4Address && !addr.isLoopbackAddress()) {
+                        byte[] b = addr.getAddress();
+                        return (b[0] & 0xFF)
+                                | ((b[1] & 0xFF) << 8)
+                                | ((b[2] & 0xFF) << 16)
+                                | ((b[3] & 0xFF) << 24);
+                    }
+                }
+            }
+        }
+        return 0;
     }
 
     @RequiresApi(21)
@@ -201,6 +219,14 @@ public class WifiUtils {
     @Nullable
     @RequiresApi(21)
     public Network getNetwork(int type) {
+        if (Build.VERSION.SDK_INT >= 23 && type == ConnectivityManager.TYPE_WIFI) {
+            for (Network network : cm.getAllNetworks()) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                    return network;
+                }
+            }
+        }
         for (Network network : cm.getAllNetworks()) {
             NetworkInfo info = cm.getNetworkInfo(network);
             if (info != null && info.getType() == type) {

@@ -248,15 +248,9 @@ public class SettingsActivity extends AppCompatActivity {
 
         if (!settings.getBoolean("pref_location_ignore_autoconnect", false)
                 && !pu.canReadWifiSsid()
+                && pref_autoconnect != null
                 && pref_autoconnect.isChecked()) {
             changeCheckBox(pref_autoconnect, false);
-        }
-
-        if (!settings.getBoolean("pref_location_ignore_autoconnect_service", false)
-                && Build.VERSION.SDK_INT >= 29
-                && !pu.isBackgroundLocationGranted()
-                && !pref_autoconnect_service.isChecked()) {
-            changeCheckBox(pref_autoconnect_service, true);
         }
     }
 

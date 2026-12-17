@@ -171,8 +171,11 @@ public class OkHttp extends Client {
     @Override
     public Client setCookie(String url, String name, String value) {
         HttpUrl httpUrl = HttpUrl.parse(url);
+        if (httpUrl == null) return this;
+        Cookie parsed = Cookie.parse(httpUrl, name + "=" + value);
+        if (parsed == null) return this;
         List<Cookie> url_cookies = new ArrayList<>();
-        url_cookies.add(Cookie.parse(httpUrl, name + "=" + value));
+        url_cookies.add(parsed);
         client.cookieJar().saveFromResponse(httpUrl, url_cookies);
         return this;
     }
@@ -301,7 +304,10 @@ public class OkHttp extends Client {
             List<Cookie> result = new LinkedList<>();
 
             for (String cookie : rawCookiesList) {
-                result.add(Cookie.parse(url, cookie));
+                Cookie parsed = Cookie.parse(url, cookie);
+                if (parsed != null) {
+                    result.add(parsed);
+                }
             }
 
             return result;
