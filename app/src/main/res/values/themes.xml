@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppBaseTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+    <style name="WifiMetroTheme" parent="Theme.AppCompat.Light.DarkActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
@@ -15,7 +15,7 @@
         <item name="preferenceTheme">@style/WifiMetroPreferenceTheme</item>
     </style>
 
-    <style name="AppBaseTheme.Dark" parent="Theme.AppCompat">
+    <style name="WifiMetroTheme.Dark" parent="Theme.AppCompat">
         <item name="colorPrimary">@color/colorPrimaryDarkTheme</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDarkDarkTheme</item>
         <item name="colorAccent">@color/colorAccentDarkTheme</item>
@@ -30,7 +30,7 @@
         <item name="preferenceTheme">@style/WifiMetroPreferenceTheme</item>
     </style>
 
-    <style name="AppBaseTheme.Dialog" parent="Theme.AppCompat.Light.Dialog">
+    <style name="WifiMetroTheme.Dialog" parent="Theme.AppCompat.Light.Dialog">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorAccent">@color/colorAccent</item>
         <item name="android:windowBackground">@color/bgPrimary</item>
@@ -38,7 +38,7 @@
         <item name="buttonStyle">@style/WifiMetroButton</item>
     </style>
 
-    <style name="AppBaseTheme.Dark.Dialog" parent="Theme.AppCompat.Dialog">
+    <style name="WifiMetroTheme.Dark.Dialog" parent="Theme.AppCompat.Dialog">
         <item name="colorPrimary">@color/colorPrimaryDarkTheme</item>
         <item name="colorAccent">@color/colorAccentDarkTheme</item>
         <item name="android:windowBackground">@color/bgSurfaceDarkTheme</item>
