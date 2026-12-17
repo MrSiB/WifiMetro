@@ -66,6 +66,7 @@ public abstract class Provider extends LinkedList<Task> implements Task {
             "MosGorTrans_Free",
             "MT_FREE", "MT_FREE_", "MT Free", "MT-FREE",
             "CPPK_Free",
+            "RZD_FREE",
             "Air_WiFi_Free",
             "Aeroexpress_Free",
             "Aeroexpress_WiFi",

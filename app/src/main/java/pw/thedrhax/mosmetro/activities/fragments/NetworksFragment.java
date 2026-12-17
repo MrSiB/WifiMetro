@@ -109,8 +109,8 @@ public class NetworksFragment extends NestedFragment {
             if (u.startsWith("MTS")) mts.add(ssid);
             else if (u.contains("MOSCOW") || u.equals("WI-FI_FREE") || u.equals("WIFI_FREE")) city.add(ssid);
             else if (u.contains("METRO") || u.startsWith("MT") || u.contains("AURA")
-                    || u.contains("GORTRANS") || u.contains("CPPK") || u.contains("AIR")
-                    || u.contains("AEROEXPRESS")) transport.add(ssid);
+                    || u.contains("GORTRANS") || u.contains("CPPK") || u.contains("RZD")
+                    || u.contains("AIR") || u.contains("AEROEXPRESS")) transport.add(ssid);
             else if (u.contains("BELTELECOM") || u.contains("BYFLY")
                     || u.contains("MAINET") || u.contains("BMSTU")) other.add(ssid);
             else city.add(ssid);
