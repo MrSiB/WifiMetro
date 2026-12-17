@@ -481,6 +481,7 @@ public class ConnectionService extends Service {
 
         if (!from_shortcut && Provider.isSSIDDisabled(this, SSID)) {
             Logger.log(this, "Not starting: SSID is disabled by user (" + SSID + ")");
+            LogReporter.enqueue(this, SSID, "ConnectionService", "SSID_DISABLED");
             stopIfIdle();
         } else if (Provider.isSSIDSupported(this, SSID) || from_shortcut ||
                 WifiUtils.UNKNOWN_SSID.equals(SSID) || pref_wifi_any_ssid) {
@@ -488,6 +489,7 @@ public class ConnectionService extends Service {
             enqueue(intent);
         } else {
             Logger.log(this, "Not starting: SSID is not supported (" + SSID + ")");
+            LogReporter.enqueue(this, SSID, "ConnectionService", "SSID_UNSUPPORTED");
             stopIfIdle();
         }
 
@@ -531,6 +533,8 @@ public class ConnectionService extends Service {
             sendEvent(new Intent(ACTION_EVENT).putExtra(EXTRA_RUNNING, false));
 
             Logger.date("<<< ");
+            wifi.unbind();
+            LogReporter.enqueue(this, SSID, lastProviderName, lastAttemptResult);
             return next;
         } else {
             Logger.log(this, "Already running");
@@ -543,6 +547,8 @@ public class ConnectionService extends Service {
     }
 
     private boolean ignore_midsession = false;
+    private String lastProviderName = "ConnectionService";
+    private String lastAttemptResult = "STOPPED";
 
     private boolean handleMidsession(Gen204 gen_204, Gen204Result res_204) {
         Provider midsession = Provider.find(this, res_204.getFalseNegative())
@@ -666,6 +672,8 @@ public class ConnectionService extends Service {
 
         // Wait for IP before detecting the Provider
         if (!waitForIP(unknownNetwork)) {
+            lastProviderName = "waitForIP";
+            lastAttemptResult = running.get() ? "NO_IP" : "INTERRUPTED";
             if (running.get()) {
                 notify(Provider.RESULT.ERROR);
                 running.set(false);
@@ -680,6 +688,8 @@ public class ConnectionService extends Service {
         if (unknownNetwork) {
             if (!Provider.dnsCheck(this)) {
                 Logger.log(this, "Stopping by dns probe (unknown network)");
+                lastProviderName = "dnsCheck";
+                lastAttemptResult = "DNS_CHECK_FAILED";
                 running.set(false);
                 return;
             }
@@ -710,9 +720,11 @@ public class ConnectionService extends Service {
         notify.text(getString(R.string.auth_waiting)).show();
 
         // Try to connect
+        lastProviderName = provider.getName();
         Logger.log(getString(R.string.algorithm_name, provider.getName()));
         long started = System.currentTimeMillis();
         Provider.RESULT result = connect(provider);
+        lastAttemptResult = result != null ? result.name() : "NULL";
 
         // Notify user if not interrupted
         if (running.get()) {
@@ -721,7 +733,6 @@ public class ConnectionService extends Service {
                 history.add(SSID, provider.getName(), result.name(),
                         System.currentTimeMillis() - started);
                 StatusWidget.updateAll(this);
-                LogReporter.enqueue(this, SSID, provider.getName(), result.name());
             }
         } else {
             return;

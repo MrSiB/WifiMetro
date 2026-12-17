@@ -16,6 +16,7 @@ import android.content.Intent;
 
 import pw.thedrhax.mosmetro.R;
 import pw.thedrhax.mosmetro.activities.ConnectionServiceActivity;
+import pw.thedrhax.util.LogReporter;
 import pw.thedrhax.util.Logger;
 import pw.thedrhax.util.Notify;
 import pw.thedrhax.util.Util;
@@ -45,6 +46,7 @@ public class WifiNetworkReceiver extends BroadcastReceiver implements Logger.Met
             // Android 12+ refuses background FGS starts unless battery optimization is
             // disabled. Fall back to a notification: a tap is a user interaction.
             Logger.log(this, "Background start denied, asking user to tap");
+            LogReporter.enqueue(context, "callback", "WifiNetworkReceiver", "BG_START_DENIED");
             new Notify(context)
                     .channel(Notify.CHANNEL_RESULT)
                     .id(NOTIFY_ID)

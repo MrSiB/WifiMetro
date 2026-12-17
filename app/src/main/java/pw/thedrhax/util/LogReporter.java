@@ -92,12 +92,31 @@ public final class LogReporter {
 
     public static void enqueue(@NonNull Context context, String ssid, String provider, String result) {
         if (!isEnabled()) return;
+        final Context app = context.getApplicationContext();
+        final String s = ssid != null ? ssid : "";
+        final String p = provider != null ? provider : "";
+        final String r = result != null ? result : "";
 
+        // Try immediate background upload first (after unbinding from unauthenticated Wi-Fi),
+        // and fall back to WorkManager when the device is offline.
+        new Thread(() -> {
+            try {
+                new WifiUtils(app).unbind();
+                if (sendNow(app, s, p, r, readPendingCrash(app))) {
+                    new File(app.getFilesDir(), CRASH_FILE).delete();
+                    return;
+                }
+            } catch (Throwable ignored) {}
+            enqueueWork(app, s, p, r);
+        }, "WifiMetro-LogReporter").start();
+    }
+
+    private static void enqueueWork(@NonNull Context app, String ssid, String provider, String result) {
         try {
             Data input = new Data.Builder()
-                    .putString("ssid", ssid != null ? ssid : "")
-                    .putString("provider", provider != null ? provider : "")
-                    .putString("result", result != null ? result : "")
+                    .putString("ssid", ssid)
+                    .putString("provider", provider)
+                    .putString("result", result)
                     .build();
 
             Constraints constraints = new Constraints.Builder()
@@ -109,7 +128,7 @@ public final class LogReporter {
                     .setInputData(input)
                     .build();
 
-            WorkManager.getInstance(context.getApplicationContext())
+            WorkManager.getInstance(app)
                     .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request);
         } catch (Exception ex) {
             Logger.log(Logger.LEVEL.DEBUG, ex);
@@ -142,6 +161,10 @@ public final class LogReporter {
         payload.put("provider", provider);
         payload.put("result", result);
         payload.put("log", sb.toString());
+
+        try {
+            new WifiUtils(context).unbind();
+        } catch (Throwable ignored) {}
 
         OkHttpClient client = new OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)

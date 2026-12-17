@@ -268,6 +268,13 @@ public class WifiUtils {
             bindToNetwork(getNetwork(ConnectivityManager.TYPE_WIFI));
     }
 
+    /** Release process-level network binding so background uploads can use mobile/default network. */
+    public void unbind() {
+        if (Build.VERSION.SDK_INT >= 21) {
+            bindToNetwork(null);
+        }
+    }
+
     // Report connectivity status to system
     @RequiresApi(21)
     public void report(boolean status) {
